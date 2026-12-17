@@ -73,7 +73,7 @@ app.MapPost("/clients",
             ["Nom"] = ["Le nom est obligatoire."]
         });
 
-    var client = new Client { Nom = req.Nom, Actif = true };
+    var client = new Client(req.Nom, actif: true);
     db.Clients.Add(client);
     await db.SaveChangesAsync(ct);
 
