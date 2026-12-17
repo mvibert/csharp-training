@@ -80,4 +80,37 @@ public class ExpirationServiceTests
 		Assert.Equal(expected, estExpiree);
 	}
 
+	[Theory]
+    [InlineData(10, 20)]
+	[InlineData(31, -1)]
+	[InlineData(30, 0)]
+	public void GetDureeRestantePourUniteFournie_SelonMinutesEcoulees_RetourneAttendu(int minutes, int expected)
+	{
+		// Arrange
+		var fakeTimeProvider = new FakeTimeProvider();
+		var creationTime = fakeTimeProvider.GetUtcNow();
+		var expirationService = new ExpirationService(fakeTimeProvider);
+
+		// Advance time by minutes provided
+        fakeTimeProvider.Advance(TimeSpan.FromMinutes(minutes));
+
+		// Act
+		var dureeRestante = expirationService.GetDureeRestantePourUniteFournie(creationTime, 1);
+
+		// Assert
+		Assert.Equal(expected, dureeRestante);
+	}
+
+	[Fact]
+	public void GetDureeRestantePourUniteFournie_DivideByZeroException_RetourneException()
+	{
+		// Arrange
+		var fakeTimeProvider = new FakeTimeProvider();
+		var expirationService = new ExpirationService(fakeTimeProvider);
+		var creationTime = fakeTimeProvider.GetUtcNow();
+
+		// Act & Assert
+		Assert.Throws<DivideByZeroException>(() => expirationService.GetDureeRestantePourUniteFournie(creationTime, 0));
+	}
+
 }
